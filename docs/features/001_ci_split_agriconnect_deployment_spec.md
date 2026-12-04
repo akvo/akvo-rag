@@ -91,7 +91,7 @@ sequenceDiagram
 ### 5.2 Manual Verification Steps
 1. Push/merge to `main` and confirm in GitHub Actions that `Deploy to Test Cluster` runs only `build-push` and `rollout-main-akvo-rag`.
 2. Confirm `Deploy AgriConnect to Test Cluster` appears in the GitHub Actions workflow list with a **Run workflow** button and does **not** auto-trigger on push.
-3. Once `akvo-rag` is verified stable, click **Run workflow** on `Deploy AgriConnect to Test Cluster` (on `main`) and confirm `rollout-agriconnect-rag` completes cleanly on `agriconnect-rag-namespace`.
+3. Once `akvo-rag` is verified stable, trigger `Deploy AgriConnect to Test Cluster` via GitHub Actions (**Run workflow** on `main`) or from the terminal with `./deploy-agriconnect.sh` (which runs `gh workflow run deploy-agriconnect.yml --ref main`), and confirm `rollout-agriconnect-rag` completes cleanly on `agriconnect-rag-namespace`.
 
 ---
 
