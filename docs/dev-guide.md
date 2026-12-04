@@ -264,3 +264,14 @@ All commits follow the project convention:
 Branch naming: `feature/<issue_number>-<description>`
 
 See [`git-workflow.md`](../.agent/rules/git-workflow.md) for full commit and PR protocol.
+
+---
+
+## 12. Deployment (CI/CD)
+
+Deployments to the test Kubernetes cluster are split into two GitHub Actions workflows so major updates can be stabilized on `akvo-rag` before promoting to `agriconnect-rag`:
+
+- **`akvo-rag-namespace` (Automatic)**: Pushes to `main` or `initial-deployment` trigger [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml), building all 6 service images and rolling out to `akvo-rag-namespace`.
+- **`agriconnect-rag-namespace` (Manual Promotion)**: [`.github/workflows/deploy-agriconnect.yml`](../.github/workflows/deploy-agriconnect.yml) runs only via `workflow_dispatch` once `akvo-rag` is verified stable.
+  - **Terminal**: Run `./deploy-agriconnect.sh` (defaults to `main`, or pass a branch/tag: `./deploy-agriconnect.sh <ref>`).
+  - **GitHub UI**: Go to **Actions → Deploy AgriConnect to Test Cluster → Run workflow**.
