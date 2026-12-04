@@ -27,7 +27,7 @@ jobs:
           repository: akvo/composite-actions
           token: ${{ secrets.GH_PAT }}
           path: composite-actions
-          ref: 0.0.9
+          ref: 0.0.11
 
       - name: Docker Build Nginx
         uses: ./composite-actions/.github/actions/docker-build
@@ -142,7 +142,7 @@ jobs:
           repository: akvo/composite-actions
           token: ${{ secrets.GH_PAT }}
           path: composite-actions
-          ref: 0.0.9
+          ref: 0.0.11
 
       - name: Rollout Nginx
         uses: ./composite-actions/.github/actions/k8s-rollout
