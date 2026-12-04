@@ -523,6 +523,21 @@ For complete evaluation documentation: [`backend/RAG_evaluation/README.md`](back
 
 ---
 
+## 🚀 Deployment (CI/CD)
+
+Test cluster deployments are split into two GitHub Actions workflows:
+
+- **`akvo-rag-namespace` (Automatic)**: Pushes to `main` or `initial-deployment` trigger [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
+- **`agriconnect-rag-namespace` (Manual Promotion)**: Once `akvo-rag` is verified stable, trigger [`.github/workflows/deploy-agriconnect.yml`](.github/workflows/deploy-agriconnect.yml) manually via GitHub Actions (**Run workflow**) or from your terminal:
+  ```bash
+  ./deploy-agriconnect.sh        # deploys main
+  ./deploy-agriconnect.sh <ref>  # deploys a specific branch or tag
+  ```
+
+See [`docs/dev-guide.md`](docs/dev-guide.md#5-deployment-cicd) for details.
+
+---
+
 ## 📄 License
 
 This project is licensed under the [Apache-2.0 License](LICENSE)
