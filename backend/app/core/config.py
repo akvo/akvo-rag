@@ -13,6 +13,18 @@ except ImportError:
     pass
 
 
+def _parse_port(env_var: str, default: int) -> int:
+    """Parse a port env var, handling K8s tcp://host:port values."""
+    val = os.getenv(env_var, "")
+    if val.isdigit():
+        return int(val)
+    if val.startswith("tcp://") and ":" in val:
+        port_part = val.rsplit(":", 1)[-1]
+        if port_part.isdigit():
+            return int(port_part)
+    return default
+
+
 class Settings(BaseSettings):
     PROJECT_NAME: str = "Akvo RAG"  # Project name
     VERSION: str = "0.1.0"  # Project version
@@ -33,7 +45,7 @@ class Settings(BaseSettings):
     POSTGRES_SERVER: str = os.getenv(
         "POSTGRES_SERVER", os.getenv("POSTGRES_HOST", "postgres")
     )
-    POSTGRES_PORT: int = int(os.getenv("POSTGRES_PORT", "5432"))
+    POSTGRES_PORT: int = _parse_port("POSTGRES_PORT", 5432)
     POSTGRES_USER: str = os.getenv("POSTGRES_USER", "postgres")
     POSTGRES_PASSWORD: str = os.getenv("POSTGRES_PASSWORD", "postgres")
     POSTGRES_DB: str = os.getenv("POSTGRES_DB", "akvo_rag")
@@ -42,7 +54,7 @@ class Settings(BaseSettings):
 
     # Legacy MySQL settings (kept for backwards-compatibility fallback)
     MYSQL_SERVER: str = os.getenv("MYSQL_SERVER", "localhost")
-    MYSQL_PORT: int = int(os.getenv("MYSQL_PORT", "3306"))
+    MYSQL_PORT: int = _parse_port("MYSQL_PORT", 3306)
     MYSQL_USER: str = os.getenv("MYSQL_USER", "ragwebui")
     MYSQL_PASSWORD: str = os.getenv("MYSQL_PASSWORD", "ragwebui")
     MYSQL_DATABASE: str = os.getenv("MYSQL_DATABASE", "ragwebui")
@@ -155,7 +167,7 @@ class Settings(BaseSettings):
 
     # Email settings (SMTP)
     SMTP_HOST: str = os.getenv("SMTP_HOST", "akvomail.org")
-    SMTP_PORT: int = int(os.getenv("SMTP_PORT", "465"))
+    SMTP_PORT: int = _parse_port("SMTP_PORT", 465)
     SMTP_USER: str = os.getenv("SMTP_USER", "")
     SMTP_PASS: str = os.getenv("SMTP_PASS", "")
     SMTP_USE_TLS: bool = os.getenv("SMTP_USE_TLS", "True").lower() == "true"

@@ -23,4 +23,4 @@ COPY . .
 RUN useradd -m -u 1000 appuser && chown -R appuser:appuser /app
 USER appuser
 
-CMD ["python", "main.py"]
+ENTRYPOINT ["python", "main.py"]
