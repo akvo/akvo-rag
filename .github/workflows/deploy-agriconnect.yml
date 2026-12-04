@@ -54,7 +54,7 @@ jobs:
         uses: ./composite-actions/.github/actions/docker-build
         with:
           app-name: "akvo-rag"
-          service-name: "vector-kb-query"
+          service-name: "mcp-vector-kb-query"
           dockerfile-location: "vector-kb-mcp"
           cluster-name: "test"
 
@@ -62,7 +62,7 @@ jobs:
         uses: ./composite-actions/.github/actions/docker-build
         with:
           app-name: "akvo-rag"
-          service-name: "vector-kb-ingestion"
+          service-name: "mcp-vector-kb-ingestion"
           dockerfile-location: "vector-kb-mcp"
           cluster-name: "test"
 
@@ -94,7 +94,7 @@ jobs:
         uses: ./composite-actions/.github/actions/docker-push
         with:
           app-name: "akvo-rag"
-          service-name: "vector-kb-query"
+          service-name: "mcp-vector-kb-query"
           gcloud-sa: ${{ secrets.GCLOUD_SERVICE_ACCOUNT_REGISTRY }}
           cluster-name: "test"
 
@@ -102,7 +102,7 @@ jobs:
         uses: ./composite-actions/.github/actions/docker-push
         with:
           app-name: "akvo-rag"
-          service-name: "vector-kb-ingestion"
+          service-name: "mcp-vector-kb-ingestion"
           gcloud-sa: ${{ secrets.GCLOUD_SERVICE_ACCOUNT_REGISTRY }}
           cluster-name: "test"
 
@@ -175,8 +175,8 @@ jobs:
         uses: ./composite-actions/.github/actions/k8s-rollout
         with:
           app-name: "akvo-rag"
-          deployment-name: "vector-kb-query-deployment"
-          container-name: "vector-kb-query"
+          deployment-name: "mcp-vector-kb-query-deployment"
+          container-name: "mcp-vector-kb-query"
           cluster-name: "test"
           namespace-name: "agriconnect-rag-namespace"
           gcloud-sa: ${{ secrets.GCLOUD_SERVICE_ACCOUNT_K8S }}
@@ -185,8 +185,8 @@ jobs:
         uses: ./composite-actions/.github/actions/k8s-rollout
         with:
           app-name: "akvo-rag"
-          deployment-name: "vector-kb-ingestion-deployment"
-          container-name: "vector-kb-ingestion"
+          deployment-name: "mcp-vector-kb-ingestion-deployment"
+          container-name: "mcp-vector-kb-ingestion"
           cluster-name: "test"
           namespace-name: "agriconnect-rag-namespace"
           gcloud-sa: ${{ secrets.GCLOUD_SERVICE_ACCOUNT_K8S }}
