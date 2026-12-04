@@ -50,20 +50,20 @@ jobs:
           dockerfile-location: "backend"
           cluster-name: "test"
 
-      - name: Docker Build Celery Worker
+      - name: Docker Build Vector KB Query
         uses: ./composite-actions/.github/actions/docker-build
         with:
           app-name: "akvo-rag"
-          service-name: "celery-worker"
-          dockerfile-location: "backend/Dockerfile.celery"
+          service-name: "mcp-vector-kb-query"
+          dockerfile-location: "vector-kb-mcp"
           cluster-name: "test"
 
-      - name: Docker Build Celery Beat
+      - name: Docker Build Vector KB Ingestion
         uses: ./composite-actions/.github/actions/docker-build
         with:
           app-name: "akvo-rag"
-          service-name: "celery-beat"
-          dockerfile-location: "backend/Dockerfile.celery"
+          service-name: "mcp-vector-kb-ingestion"
+          dockerfile-location: "vector-kb-mcp"
           cluster-name: "test"
 
       - name: Docker Build Script
@@ -90,19 +90,19 @@ jobs:
           gcloud-sa: ${{ secrets.GCLOUD_SERVICE_ACCOUNT_REGISTRY }}
           cluster-name: "test"
 
-      - name: Docker Push Celery Worker
+      - name: Docker Push Vector KB Query
         uses: ./composite-actions/.github/actions/docker-push
         with:
           app-name: "akvo-rag"
-          service-name: "celery-worker"
+          service-name: "mcp-vector-kb-query"
           gcloud-sa: ${{ secrets.GCLOUD_SERVICE_ACCOUNT_REGISTRY }}
           cluster-name: "test"
 
-      - name: Docker Push Celery Beat
+      - name: Docker Push Vector KB Ingestion
         uses: ./composite-actions/.github/actions/docker-push
         with:
           app-name: "akvo-rag"
-          service-name: "celery-beat"
+          service-name: "mcp-vector-kb-ingestion"
           gcloud-sa: ${{ secrets.GCLOUD_SERVICE_ACCOUNT_REGISTRY }}
           cluster-name: "test"
 
@@ -171,22 +171,22 @@ jobs:
           namespace-name: "agriconnect-rag-namespace"
           gcloud-sa: ${{ secrets.GCLOUD_SERVICE_ACCOUNT_K8S }}
 
-      - name: Rollout Celery Worker
+      - name: Rollout Vector KB Query
         uses: ./composite-actions/.github/actions/k8s-rollout
         with:
           app-name: "akvo-rag"
-          deployment-name: "celery-worker-deployment"
-          container-name: "celery-worker"
+          deployment-name: "mcp-vector-kb-query-deployment"
+          container-name: "mcp-vector-kb-query"
           cluster-name: "test"
           namespace-name: "agriconnect-rag-namespace"
           gcloud-sa: ${{ secrets.GCLOUD_SERVICE_ACCOUNT_K8S }}
 
-      - name: Rollout Celery Beat
+      - name: Rollout Vector KB Ingestion
         uses: ./composite-actions/.github/actions/k8s-rollout
         with:
           app-name: "akvo-rag"
-          deployment-name: "celery-beat-deployment"
-          container-name: "celery-beat"
+          deployment-name: "mcp-vector-kb-ingestion-deployment"
+          container-name: "mcp-vector-kb-ingestion"
           cluster-name: "test"
           namespace-name: "agriconnect-rag-namespace"
           gcloud-sa: ${{ secrets.GCLOUD_SERVICE_ACCOUNT_K8S }}
