@@ -1,7 +1,8 @@
 import os
 import warnings
-from typing import Optional
+from typing import Any, Optional
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings
 
 # Suppress deprecation warnings from authlib
@@ -26,6 +27,22 @@ def _parse_port(env_var: str, default: int) -> int:
 
 
 class Settings(BaseSettings):
+    @field_validator(
+        "POSTGRES_PORT", "MYSQL_PORT", "SMTP_PORT", mode="before"
+    )
+    @classmethod
+    def _coerce_k8s_port(cls, v: Any) -> int:
+        """Handle K8s auto-injected tcp://host:port env vars."""
+        if isinstance(v, int):
+            return v
+        s = str(v).strip()
+        if s.isdigit():
+            return int(s)
+        if s.startswith("tcp://") and ":" in s:
+            port_part = s.rsplit(":", 1)[-1]
+            if port_part.isdigit():
+                return int(port_part)
+        return 0
     PROJECT_NAME: str = "Akvo RAG"  # Project name
     VERSION: str = "0.1.0"  # Project version
     API_V1_STR: str = "/api/v1"  # API version string
