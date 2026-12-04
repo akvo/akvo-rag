@@ -511,6 +511,34 @@ async def test_migrator_missing_optional_fields(async_test_engine):
         assert isinstance(chunk.chunk_metadata, dict)
 
 
+@pytest.mark.asyncio
+async def test_legacy_migrator_kb_only_skips_documents_and_chunks(
+    legacy_source_db, async_test_engine
+):
+    """Verify kb_only=True migrates knowledge bases while skipping documents and chunks."""
+    migrator = LegacyDataMigrator(
+        source_url="sqlite:///:memory:",
+        target_url="sqlite+aiosqlite:///:memory:",
+        kb_only=True,
+        source_engine=legacy_source_db,
+        target_engine=async_test_engine,
+    )
+
+    counts = await migrator.migrate_all()
+    assert counts["knowledge_bases"] == 2
+    assert counts["documents"] == 0
+    assert counts["document_chunks"] == 0
+
+    async with AsyncSession(async_test_engine) as session:
+        kbs = (await session.execute(select(KnowledgeBase))).scalars().all()
+        docs = (await session.execute(select(Document))).scalars().all()
+        chunks = (await session.execute(select(DocumentChunk))).scalars().all()
+        assert len(kbs) == 2
+        assert {kb.id for kb in kbs} == {1, 2}
+        assert docs == []
+        assert chunks == []
+
+
 def test_cli_argument_parsing():
     """Verify CLI argument parser configuration and defaults."""
     parser = build_arg_parser()
@@ -544,6 +572,17 @@ def test_cli_argument_parsing():
     )
     assert args_alias.batch_size == 500
     assert args_alias.dry_run is False
+    assert args_alias.kb_only is False
+
+    # 3. Test --kb-only flag
+    args_kb_only = parser.parse_args(
+        [
+            "--source-url",
+            "postgresql://user:pass@localhost:5432/kb_mcp_test",
+            "--kb-only",
+        ]
+    )
+    assert args_kb_only.kb_only is True
 
 
 def test_cli_main_entrypoint():
