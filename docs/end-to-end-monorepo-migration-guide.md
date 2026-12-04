@@ -113,6 +113,7 @@ Before merging the manifest PR, update the secret credentials in **HashiCorp Vau
 The infrastructure rollout and database schema initialization are **fully automated by CI/CD upon merging PRs**:
 
 1. **Merge `akvo-config` PR (`feature/384-akvo-rag-monorepo` ➔ `master`):**
+   - **Pre-Check:** If `akvo-config` decommissions the legacy MySQL StatefulSet (`akvo-rag-mysql-0` / `agriconnect-rag-mysql-0`), ensure fresh SQL dumps (`agent_docs/dump-k8s-legacy-db.sh`) are taken **before** merging, or keep MySQL running until Step 3 finishes.
    - The GitOps automation pipeline (GitHub Actions / Semaphore) **automatically**:
      - Decommissions legacy StatefulSets (RabbitMQ, MySQL, Celery).
      - Deploys PostgreSQL 18 StatefulSet (`4-statefulset-postgres.yml`).
@@ -141,12 +142,12 @@ kubectl exec -it -n akvo-rag-namespace deploy/backend-deployment -c backend -- \
     --source-url "mysql+mysqlconnector://root:${LEGACY_MYSQL_PASSWORD}@akvo-rag-mysql:3306/ragwebui" \
     --target-url "postgresql+psycopg2://postgres:${POSTGRES_PASSWORD}@postgres:5432/akvo_rag"
 
-# 2. Execute Vector KB Metadata ETL (if migrating legacy KB tables):
+# 2. Execute Vector KB Metadata ETL (KB IDs & names only; skips documents/chunks since files are re-uploaded manually via Web UI):
 kubectl exec -it -n akvo-rag-namespace deploy/vector-kb-query-deployment -c vector-kb-query -- \
   python cli/migrate_legacy_data.py \
     --source-url "${LEGACY_CLOUD_SQL_POSTGRES_URL}" \
-    --target-url "postgresql+asyncpg://postgres:${POSTGRES_PASSWORD}@postgres:5432/akvo_rag" \
-    --batch-size 500
+    --target-pg-url "postgresql+asyncpg://postgres:${POSTGRES_PASSWORD}@postgres:5432/akvo_rag" \
+    --kb-only
 ```
 *(Repeat for `agriconnect-rag-namespace`)*.
 
@@ -188,17 +189,31 @@ If using the dump file already extracted and verified on your local workstation 
    ```
 
 ##### B.2: Seeding Remote Kubernetes Cluster via Secure Tunnel
-To seed the remote Kubernetes cluster using this local MySQL container:
-1. **Establish a secure port-forward tunnel from the cluster to local workstation:**
+To seed the remote Kubernetes cluster (`akvo-rag-namespace` or `agriconnect-rag-namespace`) from local dumps using the local monorepo Docker containers:
+1. **Stage the legacy Vector KB dump locally** (alongside `temp-legacy-mysql` on port `3307`):
    ```bash
+   docker exec akvo-rag-postgres-1 psql -U postgres -c "CREATE DATABASE akvo_kb_staging;"
+   docker exec -i akvo-rag-postgres-1 pg_restore -U postgres -d akvo_kb_staging < agent_docs/dumps/legacy_akvo-kb_kb_mcp_test_latest.pgdump
+   ```
+2. **Establish a secure `port-forward` tunnel from the target Kubernetes PostgreSQL 18 service:**
+   ```bash
+   # Use -n agriconnect-rag-namespace for AgriConnect
    kubectl port-forward -n akvo-rag-namespace svc/postgres 5433:5432
    ```
-2. **Execute the Python ETL script locally targeting the tunnel:**
+3. **Execute both ETL scripts from the local Docker containers targeting `host.docker.internal:5433`:**
    ```bash
-   python backend/cli/migrate_legacy_backend.py \
-     --source-url "mysql+mysqlconnector://root:root@localhost:3307/ragwebui" \
-     --target-url "postgresql+psycopg2://postgres:${POSTGRES_PASSWORD}@localhost:5433/akvo_rag"
+   # 1. Backend ETL (users, apps, app_knowledge_bases, chats, system_settings):
+   docker exec akvo-rag-backend-1 python -m cli.migrate_legacy_backend \
+     --source-url "mysql+mysqlconnector://root:root@host.docker.internal:3307/ragwebui" \
+     --target-url "postgresql+psycopg2://postgres:${POSTGRES_PASSWORD}@host.docker.internal:5433/akvo_rag"
+
+   # 2. Vector KB ETL (vkb_knowledge_bases only — preserves legacy KB IDs; skips documents/chunks):
+   docker exec akvo-rag-mcp-vector-kb-query-1 python -m cli.migrate_legacy_data \
+     --source-url "postgresql://postgres:postgres@host.docker.internal:5432/akvo_kb_staging" \
+     --target-pg-url "postgresql+asyncpg://postgres:${POSTGRES_PASSWORD}@host.docker.internal:5433/akvo_rag" \
+     --kb-only
    ```
+   *(Tip: pass `--dry-run` on either command first to verify connectivity and row counts before writing.)*
 
 ---
 

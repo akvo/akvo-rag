@@ -36,6 +36,7 @@ class LegacyDataMigrator:
         target_url: str = settings.DATABASE_URL,
         batch_size: int = 500,
         dry_run: bool = False,
+        kb_only: bool = False,
         source_engine: Any = None,
         target_engine: Optional[AsyncEngine] = None,
     ):
@@ -43,6 +44,7 @@ class LegacyDataMigrator:
         self.target_url = target_url
         self.batch_size = batch_size
         self.dry_run = dry_run
+        self.kb_only = kb_only
         self.source_engine = source_engine or create_engine(source_url)
         self.target_engine: AsyncEngine = target_engine or create_async_engine(
             target_url
@@ -79,16 +81,23 @@ class LegacyDataMigrator:
         Returns summary count dictionary.
         """
         logger.info(
-            "Starting legacy data migration (dry_run=%s, batch_size=%d)",
+            "Starting legacy data migration (dry_run=%s, kb_only=%s, batch_size=%d)",
             self.dry_run,
+            self.kb_only,
             self.batch_size,
         )
         logger.info("Source database: %s", self.source_url)
         logger.info("Target database: %s", self.target_url)
 
         kb_count = await self.migrate_knowledge_bases()
-        doc_count = await self.migrate_documents()
-        chunk_count = await self.migrate_chunks()
+        if self.kb_only:
+            doc_count = 0
+            chunk_count = 0
+        else:
+            doc_count = await self.migrate_documents()
+            chunk_count = await self.migrate_chunks()
+
+        await self._sync_sequences()
 
         logger.info("=" * 60)
         logger.info("MIGRATION SUMMARY:")
@@ -102,6 +111,24 @@ class LegacyDataMigrator:
             "documents": doc_count,
             "document_chunks": chunk_count,
         }
+
+    async def _sync_sequences(self) -> None:
+        """Reset PostgreSQL serial sequences after explicit-ID inserts."""
+        if self.dry_run or self.target_engine.dialect.name != "postgresql":
+            return
+
+        tables = ["vkb_knowledge_bases"]
+        if not self.kb_only:
+            tables.extend(["vkb_documents"])
+
+        async with self.target_engine.begin() as conn:
+            for tbl in tables:
+                await conn.execute(
+                    text(
+                        f"SELECT setval(pg_get_serial_sequence('{tbl}', 'id'), "
+                        f"COALESCE((SELECT MAX(id) FROM {tbl}), 1))"
+                    )
+                )
 
     @staticmethod
     def _sanitize_null_bytes(val: Any) -> Any:
@@ -338,6 +365,14 @@ def build_arg_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Perform extraction without modifying target database",
     )
+    parser.add_argument(
+        "--kb-only",
+        action="store_true",
+        help=(
+            "Migrate only vkb_knowledge_bases (preserving IDs) and skip "
+            "vkb_documents and vkb_document_chunks"
+        ),
+    )
     return parser
 
 
@@ -350,6 +385,7 @@ def main():
         target_url=args.target_pg_url,
         batch_size=args.batch_size,
         dry_run=args.dry_run,
+        kb_only=getattr(args, "kb_only", False) is True,
     )
     asyncio.run(migrator.migrate_all())
 
