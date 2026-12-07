@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
@@ -37,6 +37,16 @@ export default function LoginPage() {
   const [showResetSuccess, setShowResetSuccess] = useState(
     searchParams?.get("reset") === "success"
   );
+
+  useEffect(() => {
+    if (
+      typeof window !== "undefined" &&
+      localStorage.getItem("token") &&
+      !searchParams?.get("reset")
+    ) {
+      router.replace("/dashboard");
+    }
+  }, [router, searchParams]);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
