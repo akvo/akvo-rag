@@ -683,18 +683,18 @@ export default function APIKeysAndAppsPage() {
             </div>
 
             {/* Copyable Credentials Box */}
-            <div className="space-y-3 bg-muted/40 p-4 rounded-xl border">
-              <div className="space-y-1">
+            <div className="space-y-3 bg-muted/40 p-4 rounded-xl border min-w-0 overflow-hidden">
+              <div className="space-y-1 min-w-0">
                 <label className="text-[11px] font-semibold text-muted-foreground">Client ID:</label>
-                <div className="flex items-center justify-between gap-2 bg-background border px-3 py-1.5 rounded-lg font-mono text-xs">
-                  <span className="truncate">{revealedCredentials?.clientId}</span>
+                <div className="flex items-center justify-between gap-2 bg-background border px-3 py-1.5 rounded-lg font-mono text-xs min-w-0">
+                  <span className="min-w-0 break-all">{revealedCredentials?.clientId}</span>
                 </div>
               </div>
 
-              <div className="space-y-1">
+              <div className="space-y-1 min-w-0">
                 <label className="text-[11px] font-semibold text-muted-foreground">Access Token (Bearer):</label>
-                <div className="flex items-center justify-between gap-2 bg-background border px-3 py-2 rounded-lg font-mono text-xs">
-                  <span className="truncate text-primary font-bold">{revealedCredentials?.accessToken}</span>
+                <div className="flex items-center justify-between gap-2 bg-background border px-3 py-2 rounded-lg font-mono text-xs min-w-0">
+                  <span className="min-w-0 break-all text-primary font-bold">{revealedCredentials?.accessToken}</span>
                   <button
                     type="button"
                     onClick={async () => {
