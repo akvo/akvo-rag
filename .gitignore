@@ -97,4 +97,7 @@ task.md
 .env.*
 test-results/
 playwright-report/
+e2e/screenshots/
+e2e/.auth/
+e2e/reports/
 .strix/

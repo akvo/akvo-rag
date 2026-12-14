@@ -1,0 +1,8 @@
+.env
+.env.*
+node_modules/
+screenshots/
+playwright-report/
+test-results/
+reports/
+.auth/
