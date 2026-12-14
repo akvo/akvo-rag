@@ -55,9 +55,9 @@ cd e2e && npx playwright show-report
 
 | Test ID | Area | Scenario | Expected Result | Status | Evidence |
 |---|---|---|---|---|---|
-| **E2E-WA-01** | Domain RAG Query | Send agronomy question matching KB content (e.g., *"How do I control false codling moth in avocado?"*) | Bot replies accurately using KB knowledge within expected latency | `Pending` | `<Attach WhatsApp screenshot>` |
-| **E2E-WA-02** | Multi-turn Follow-up | Send follow-up question in the same WhatsApp thread | Bot maintains conversation context and answers coherently | `Pending` | `<Attach WhatsApp screenshot>` |
-| **E2E-WA-03** | Out-of-Scope / Fallback | Ask question unrelated to KB content | Bot responds gracefully without hallucination or crash | `Pending` | `<Attach WhatsApp screenshot>` |
+| **E2E-WA-01** | Domain RAG Query | Send agronomy question matching KB content: *"How do I control false codling moth in my avocado orchard?"* | Bot replies accurately using KB knowledge within expected latency | `Pending` | `<Attach WhatsApp screenshot>` |
+| **E2E-WA-02** | Multi-turn Follow-up | Send follow-up question in the same WhatsApp thread: *"How often should I monitor or replace the traps for that pest?"* | Bot maintains conversation context and answers coherently | `Pending` | `<Attach WhatsApp screenshot>` |
+| **E2E-WA-03** | Out-of-Scope / Fallback | Ask question unrelated to KB content: *"What is the weather forecast and Bitcoin price in Tokyo today?"* | Bot responds gracefully without hallucination or crash | `Pending` | `<Attach WhatsApp screenshot>` |
 
 ---
 

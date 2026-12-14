@@ -261,9 +261,9 @@ async function generatePdfReport() {
       </tr>
     </thead>
     <tbody>
-      <tr><td>E2E-WA-01</td><td>Ask domain question matching KB content via WhatsApp</td><td>Manual Check</td><td>Attach WA screenshot</td></tr>
-      <tr><td>E2E-WA-02</td><td>Follow-up question in same WhatsApp thread</td><td>Manual Check</td><td>Attach WA screenshot</td></tr>
-      <tr><td>E2E-WA-03</td><td>Out-of-scope question graceful fallback</td><td>Manual Check</td><td>Attach WA screenshot</td></tr>
+      <tr><td>E2E-WA-01</td><td>Ask domain question: <em>"How do I control false codling moth in my avocado orchard?"</em></td><td>Manual Check</td><td>Attach WA screenshot</td></tr>
+      <tr><td>E2E-WA-02</td><td>Follow-up in same thread: <em>"How often should I monitor or replace the traps for that pest?"</em></td><td>Manual Check</td><td>Attach WA screenshot</td></tr>
+      <tr><td>E2E-WA-03</td><td>Out-of-scope fallback: <em>"What is the weather forecast and Bitcoin price in Tokyo today?"</em></td><td>Manual Check</td><td>Attach WA screenshot</td></tr>
     </tbody>
   </table>
 
