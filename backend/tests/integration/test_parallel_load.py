@@ -13,32 +13,33 @@ from app.services.document_upload_service import (
 
 
 @pytest.mark.asyncio
-async def test_validate_and_prepare_file_25mb_limit():
-    """Verify that file within 25MB passes and file > 25MB raises HTTP 413."""
-    assert MAX_FILE_SIZE == 25 * 1024 * 1024
+async def test_validate_and_prepare_file_50mb_limit():
+    """Verify that file within 50MB (e.g. 35MB) passes and file > 50MB raises HTTP 413."""
+    assert MAX_FILE_SIZE == 50 * 1024 * 1024
 
-    # 1. Valid PDF file (1MB)
-    valid_content = b"%PDF-1.4 header content" + (b"0" * 1024 * 1024)
+    # 1. Valid PDF file (35MB — e.g. legacy large manuals)
+    valid_header = b"%PDF-1.4 header content" + (b"0" * 1024)
+    valid_size = 35 * 1024 * 1024
     valid_file = StarletteUploadFile(
-        file=io.BytesIO(valid_content),
-        size=len(valid_content),
-        filename="valid.pdf",
+        file=io.BytesIO(valid_header),
+        size=valid_size,
+        filename="valid_35mb.pdf",
     )
     name, content_type, size = await validate_and_prepare_file(valid_file)
-    assert name == "valid.pdf"
-    assert size == len(valid_content)
+    assert name == "valid_35mb.pdf"
+    assert size == valid_size
 
-    # 2. Oversized file (26MB)
-    oversized_content = b"%PDF-1.4 header content" + (b"0" * 26 * 1024 * 1024)
+    # 2. Oversized file (51MB)
+    oversized_size = 51 * 1024 * 1024
     oversized_file = StarletteUploadFile(
-        file=io.BytesIO(oversized_content),
-        size=len(oversized_content),
+        file=io.BytesIO(valid_header),
+        size=oversized_size,
         filename="oversized.pdf",
     )
     with pytest.raises(HTTPException) as exc_info:
         await validate_and_prepare_file(oversized_file)
     assert exc_info.value.status_code == 413
-    assert "25MB" in exc_info.value.detail
+    assert "50MB" in exc_info.value.detail
 
 
 @pytest.mark.asyncio

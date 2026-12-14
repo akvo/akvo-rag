@@ -44,6 +44,9 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 
+const MAX_FILE_SIZE_MB = 50;
+const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
+
 function formatProcessingError(rawError: string | null | undefined): {
   title: string;
   detail: string;
@@ -190,15 +193,39 @@ export function DocumentUploadSteps({
     }
   };
 
-  const onDrop = useCallback((acceptedFiles: File[]) => {
-    setFiles((prev) => [
-      ...prev,
-      ...acceptedFiles.map((file) => ({
-        file,
-        status: "pending" as const,
-      })),
-    ]);
-  }, []);
+  const onDrop = useCallback(
+    (acceptedFiles: File[]) => {
+      const validFiles: File[] = [];
+      const oversizedNames: string[] = [];
+
+      for (const file of acceptedFiles) {
+        if (file.size > MAX_FILE_SIZE_BYTES) {
+          oversizedNames.push(file.name);
+        } else {
+          validFiles.push(file);
+        }
+      }
+
+      if (oversizedNames.length > 0) {
+        toast({
+          title: `File exceeds ${MAX_FILE_SIZE_MB}MB limit`,
+          description: `${oversizedNames.join(", ")} exceeds limit of ${MAX_FILE_SIZE_MB}MB per file.`,
+          variant: "destructive",
+        });
+      }
+
+      if (validFiles.length > 0) {
+        setFiles((prev) => [
+          ...prev,
+          ...validFiles.map((file) => ({
+            file,
+            status: "pending" as const,
+          })),
+        ]);
+      }
+    },
+    [toast]
+  );
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
@@ -521,7 +548,7 @@ export function DocumentUploadSteps({
                   Drop your files here or click to browse
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  Supports PDF, DOCX, TXT, and MD files
+                  Supports PDF, DOCX, TXT, and MD files (Max {MAX_FILE_SIZE_MB}MB per file)
                 </p>
               </div>
               {files.length > 0 && (
