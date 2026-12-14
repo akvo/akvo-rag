@@ -44,6 +44,9 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 
+const MAX_FILE_SIZE_MB = 50;
+const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
+
 function formatProcessingError(rawError: string | null | undefined): {
   title: string;
   detail: string;
@@ -190,9 +193,6 @@ export function DocumentUploadSteps({
     }
   };
 
-  const MAX_FILE_SIZE_MB = 50;
-  const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
-
   const onDrop = useCallback(
     (acceptedFiles: File[]) => {
       const validFiles: File[] = [];
@@ -224,7 +224,7 @@ export function DocumentUploadSteps({
         ]);
       }
     },
-    [MAX_FILE_SIZE_BYTES, toast]
+    [toast]
   );
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
