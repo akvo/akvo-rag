@@ -251,6 +251,17 @@ docker exec akvo-rag-frontend-1 pnpm lint
 docker exec akvo-rag-frontend-1 pnpm build
 ```
 
+### AgriConnect E2E Tests (Playwright)
+
+Run parameterized Playwright E2E tests (Dockerized or local) against the AgriConnect test site or local instance:
+
+```bash
+cp e2e/env.e2e.example e2e/.env.e2e
+cd e2e && ./run-e2e.sh --docker --url https://agriconnect2.akvotest.org
+```
+
+See [`e2e/README.md`](e2e/README.md) for `--dry-run`, local execution, and screenshot/report details, and [`docs/qa/test-plan-agriconnect-e2e.md`](docs/qa/test-plan-agriconnect-e2e.md) for the combined Web + WhatsApp QA Test Plan.
+
 ### RAG Evaluation Dashboard
 
 ```bash
@@ -324,11 +335,16 @@ For detailed playbooks, see [`docs/troubleshooting.md`](docs/troubleshooting.md)
 Test cluster deployments are split into two GitHub Actions workflows:
 
 - **`akvo-rag-namespace` (Automatic)**: Pushes to `main` or `initial-deployment` trigger [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
-- **`agriconnect-rag-namespace` (Manual Promotion)**: Once `akvo-rag` is verified stable, trigger [`.github/workflows/deploy-agriconnect.yml`](.github/workflows/deploy-agriconnect.yml) manually via GitHub Actions (**Run workflow**) or from your terminal:
-  ```bash
-  ./deploy-agriconnect.sh        # deploys main
-  ./deploy-agriconnect.sh <ref>  # deploys a specific branch or tag
-  ```
+- **`agriconnect-rag-namespace` (Manual Promotion)**: Once `akvo-rag` is verified stable, promote and deploy `agriconnect-rag` to the test cluster (`https://agriconnect-rag.akvotest.org`):
+  1. **Via GitHub Actions UI**: Open **Actions** ➔ **Deploy AgriConnect to Test Cluster** ([`.github/workflows/deploy-agriconnect.yml`](.github/workflows/deploy-agriconnect.yml)) ➔ **Run workflow** ➔ select branch/tag.
+  2. **Via CLI (`deploy-agriconnect.sh`)**: Requires `gh` CLI authenticated (`gh auth login -h github.com`):
+     ```bash
+     ./deploy-agriconnect.sh        # deploys main
+     ./deploy-agriconnect.sh <ref>  # deploys a specific branch or tag
+
+     # Monitor deployment status
+     gh run list --workflow=deploy-agriconnect.yml --limit 1
+     ```
 
 See [`docs/dev-guide.md`](docs/dev-guide.md#5-deployment-cicd) for details.
 
