@@ -170,10 +170,11 @@ class IngestionProcessor:
                     f"Downloaded zero bytes from MinIO for key '{key}'"
                 )
 
-            # Security Check: File Size Ceiling (25MB)
-            if len(raw_bytes) > 25 * 1024 * 1024:
+            # Security Check: File Size Ceiling (50MB)
+            max_file_size = 50 * 1024 * 1024
+            if len(raw_bytes) > max_file_size:
                 raise DocumentProcessingError(
-                    f"File '{filename}' exceeds maximum allowed size of 25MB"
+                    f"File '{filename}' exceeds maximum allowed size of 50MB"
                 )
 
             file_hash = hashlib.sha256(raw_bytes).hexdigest()
@@ -189,11 +190,11 @@ class IngestionProcessor:
                     f"No extractable text found in '{filename}'"
                 )
 
-            # Security Check: Extracted Text Ceiling (25MB)
+            # Security Check: Extracted Text Ceiling (50MB)
             total_text_len = sum(len(p.text) for p in parsed_doc.pages)
-            if total_text_len > 25 * 1024 * 1024:
+            if total_text_len > max_file_size:
                 raise DocumentProcessingError(
-                    f"Extracted text from '{filename}' exceeds 25MB safety ceiling"  # noqa
+                    f"Extracted text from '{filename}' exceeds 50MB safety ceiling"  # noqa
                 )
 
             # 3. Split Text into Deterministic Chunks

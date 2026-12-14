@@ -116,10 +116,10 @@ async def test_chroma_retriever_embed_texts_retry(mock_chroma_client):
 
 @pytest.mark.asyncio
 async def test_ingestion_processor_rejects_oversized_file():
-    """Verify that files exceeding 25MB are rejected by IngestionProcessor."""
+    """Verify that files exceeding 50MB are rejected by IngestionProcessor."""
     mock_storage = MagicMock()
-    # Mock downloading 26MB
-    mock_storage.download_file_bytes.return_value = b"A" * (26 * 1024 * 1024)
+    # Mock downloading 51MB
+    mock_storage.download_file_bytes.return_value = b"A" * (51 * 1024 * 1024)
 
     mock_db = AsyncMock()
     mock_doc = MagicMock()
@@ -159,4 +159,4 @@ async def test_ingestion_processor_rejects_oversized_file():
         )
 
         assert res["status"] == "failed"
-        assert "25MB" in res["error"]
+        assert "50MB" in res["error"]
