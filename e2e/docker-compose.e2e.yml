@@ -1,0 +1,19 @@
+services:
+  agriconnect-e2e:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ipc: host
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      - AGRICONNECT_BASE_URL=${AGRICONNECT_BASE_URL:-https://agriconnect2.akvotest.org}
+      - AGRICONNECT_TEST_EMAIL=${AGRICONNECT_TEST_EMAIL:-}
+      - AGRICONNECT_TEST_PASSWORD=${AGRICONNECT_TEST_PASSWORD:-}
+      - AKVO_RAG_BASE_URL=${AKVO_RAG_BASE_URL:-https://agriconnect-rag.akvotest.org}
+      - CI=true
+    volumes:
+      - ./screenshots:/e2e/screenshots
+      - ./playwright-report:/e2e/playwright-report
+      - ./test-results:/e2e/test-results
+      - ./reports:/e2e/reports
